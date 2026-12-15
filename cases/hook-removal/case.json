@@ -1,0 +1,55 @@
+{
+  "slug": "hook-removal",
+  "title": "卸载 hook 后写入",
+  "rung": 5,
+  "difficulty": 2,
+  "order": 2,
+  "hook": "blind",
+  "summary": "delete 掉 document 上的 cookie 访问器，或提前缓存原生 defineProperty / setter，都是摘掉 hook 的办法。",
+  "goal": "说清楚 delete 之后 hook 为什么不会自己回来，以及缓存的原生函数为什么能彻底绕过它。",
+  "skills": ["自有访问器", "Reflect.defineProperty", "缓存原生函数"],
+  "hookNote": "所有卸载场景下 cookie 写入成功，但 hook 全程静默。",
+  "tip": "官方 hook 每次 get 后都会重新安装自己，但只要页面先 delete 再写、且不再触发 get，它就没有机会回来。",
+  "verify": [
+    {
+      "description": "默认场景：hook 正常记录 add",
+      "steps": "",
+      "expect": {
+        "cookieContains": ["wr_plain=1"],
+        "events": [{"type": "add", "name": "wr_plain"}]
+      }
+    },
+    {
+      "description": "delete 后立即写入：cookie 写入成功，hook 无事件",
+      "steps": "02",
+      "expect": {
+        "cookieContains": ["wr_delete_immediate=1"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "delete 后延迟写入：cookie 写入成功，hook 无事件",
+      "steps": "03",
+      "expect": {
+        "cookieContains": ["wr_delete_delayed=1"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "Reflect.defineProperty 覆盖访问器：写入成功，hook 无事件",
+      "steps": "04",
+      "expect": {
+        "cookieContains": ["wr_reflect_define=1"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "缓存原生 setter + delete：写入成功，hook 无事件",
+      "steps": "05",
+      "expect": {
+        "cookieContains": ["wr_saved_set=1"],
+        "noEvents": true
+      }
+    }
+  ]
+}

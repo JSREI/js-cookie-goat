@@ -1,0 +1,21 @@
+<div class="case-card">
+    <h2>属性过滤：hook 看得见 ≠ 浏览器收得下</h2>
+    <p class="case-tip">下面每种写法的<em>赋值动作都会发生</em>，所以 hook 一律打印 add。但浏览器会依据 <code>Secure</code>、<code>Domain</code>、<code>Path</code>、<code>__Host-</code> / <code>__Secure-</code> 前缀规则决定收不收。逐个场景对照 Console 与 cookie 面板。</p>
+    <div class="case-scenario" data-scenario>
+        <option data-key="01">__Host-x=1（缺 Secure / Path）</option>
+        <option data-key="02">__Host-y=1; Secure; Path=/（本机 http）</option>
+        <option data-key="03">__Secure-z=1（缺 Secure）</option>
+        <option data-key="04">af_domain=1; Domain=example.com</option>
+        <option data-key="05">Path=/sub 的作用域</option>
+    </div>
+    <button type="button" class="case-btn" id="runBtn">执行当前场景</button>
+    <div class="case-status" id="status">尚未执行</div>
+</div>
+<div class="case-card">
+    <h2>对照</h2>
+    <div class="case-compare">
+        <div><h3>document.cookie（浏览器事实）</h3><div id="cookieView">尚未执行</div></div>
+        <div><h3>页面结论</h3><div id="conclusionView">尚未执行</div></div>
+    </div>
+    <div class="case-preview" id="preview"></div>
+</div>

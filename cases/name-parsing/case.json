@@ -1,0 +1,114 @@
+{
+  "slug": "name-parsing",
+  "title": "Cookie 名与值的解析边界",
+  "rung": 3,
+  "difficulty": 2,
+  "order": 2,
+  "hook": "crash",
+  "summary": "编码过的名字和值浏览器原样存，hook 却会解码；一个非法百分号还能让 hook 抛 URIError、连带这次写入失败。",
+  "goal": "对照 hook 打印的名字 / 值与 document.cookie 的原文，并亲手触发一次「hook 崩溃导致写入失败」。",
+  "skills": [
+    "百分号编码与 decodeURIComponent",
+    "cookie-name 的解析边界",
+    "hook 抛异常对写入的连带影响"
+  ],
+  "hookNote": "正常写入 hook 都能看到，但名字 / 值会被 decodeURIComponent 解码；非法百分号（如 a%2）会让 hook 在解析阶段抛 URIError，页面本次写入随之失败。",
+  "tip": "浏览器存的是编码原文（a%20b、%E5%BC%A0...），hook 打印的却是解码后的（a b、张偌）。名字里的等号和空格会被浏览器改写或抹平，导致 hook 看到的「名字」和你想的并不一样。",
+  "verify": [
+    {
+      "description": "编码名字 a%20b=1：cookie 原样保留编码，hook 打印解码后的名字 a b",
+      "steps": "01",
+      "expect": {
+        "cookieEquals": "a%20b=1",
+        "events": [
+          {
+            "type": "add",
+            "name": "a b"
+          }
+        ],
+        "steps": {
+          "name": {
+            "cookie": "a%20b=1",
+            "browserCookie": "1"
+          }
+        },
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "编码值：浏览器保留 %E5%BC%A0%E5%81%8C 与 a%3Db，hook 打印解码后的值",
+      "steps": "02",
+      "expect": {
+        "cookieContains": [
+          "n=%E5%BC%A0%E5%81%8C",
+          "v=a%3Db"
+        ],
+        "events": [
+          {
+            "type": "add",
+            "name": "n"
+          },
+          {
+            "type": "add",
+            "name": "v"
+          }
+        ],
+        "steps": {
+          "value": {
+            "cookie": "n=%E5%BC%A0%E5%81%8C; v=a%3Db",
+            "browserCookie": "%E5%BC%A0%E5%81%8C; a%3Db"
+          }
+        },
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "非法百分号 pct=a%2：hook 抛 URIError，本次写入失败、cookie 不存在、hook 无该事件；页面记录了抛出的错误",
+      "steps": "03",
+      "expect": {
+        "cookieEquals": "",
+        "noEvents": true,
+        "steps": {
+          "pct": {
+            "thrown": "URIError: URI malformed",
+            "cookie": "",
+            "browserCookie": null
+          }
+        },
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "名字含空格与等号：浏览器改写为 x=spaced 与 na=me=val，hook 事件名分别是 x 和 na",
+      "steps": "04",
+      "expect": {
+        "cookieEquals": "x=spaced; na=me=val",
+        "events": [
+          {
+            "type": "add",
+            "name": "x"
+          },
+          {
+            "type": "add",
+            "name": "na"
+          }
+        ],
+        "steps": {
+          "spaces": {
+            "cookie": "x=spaced; na=me=val",
+            "written": "x = spaced"
+          }
+        },
+        "pageError": {
+          "absent": true
+        }
+      }
+    }
+  ]
+}

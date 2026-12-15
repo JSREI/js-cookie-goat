@@ -1,0 +1,37 @@
+{
+  "slug": "cross-origin-iframe",
+  "title": "第三方 iframe 写入被浏览器丢弃",
+  "rung": 4,
+  "difficulty": 3,
+  "order": 6,
+  "hook": "false-positive",
+  "summary": "跨站 iframe 里执行 document.cookie：hook 照旧打印 add，但浏览器会把第三方 cookie 丢弃，子 frame 读回为空、顶层站点也没有。",
+  "goal": "解释「hook 打印了 add，但 cookie 不存在」的两种可能：路径/属性被拒 vs 跨站存储被分区。",
+  "skills": ["跨站 iframe", "第三方 Cookie 分区", "自动盯日志的假阳性"],
+  "hookNote": "子 frame 的写入会打印 add；但顶层页面和子 frame 读回都拿不到这枚 cookie，直接访问该第三方站点才存在。",
+  "tip": "自动爬虫如果只盯 hook 日志，会在这里为「一个从未落地的 cookie」分析半天。判定归属时，务必同时核对控件实际所在的 frame 与其站点。",
+  "verify": [
+    {
+      "description": "顶层运行跨站组件：hook 打印 add，但顶层与子 frame 都读不回这枚 cookie",
+      "actions": [
+        {"type": "click", "selector": "#runBtn"},
+        {"type": "wait", "ms": 200}
+      ],
+      "waitForExpression": "window.__goatSteps && window.__goatSteps.child",
+      "expect": {
+        "cookieMissing": ["xo_child"],
+        "events": [{"type": "add", "name": "xo_child"}]
+      }
+    },
+    {
+      "description": "直接访问 127.0.0.2 子页面并点击：这次 cookie 真的落地了（证明是分区而非语法错误）",
+      "url": "/cases/cross-origin-iframe/cross-origin-iframe-child.html",
+      "host": "127.0.0.2",
+      "actions": [{"type": "click", "selector": "#childLogin"}],
+      "expect": {
+        "cookieContains": ["xo_child=third-"],
+        "events": [{"type": "add", "name": "xo_child"}]
+      }
+    }
+  ]
+}

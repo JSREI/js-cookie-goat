@@ -1,0 +1,25 @@
+{
+  "slug": "service-worker-write",
+  "title": "Service Worker 在后台写 Cookie",
+  "rung": 4,
+  "difficulty": 2,
+  "order": 7,
+  "hook": "blind",
+  "summary": "Service Worker 里没有 document，只能用 Cookie Store API 写 cookie；页面从未赋值，hook 全程零事件，但 cookie 确实存在。",
+  "goal": "说明 hook 的覆盖边界止于 window realm；后台写入只能靠注册/消息监听或快照对比发现。",
+  "skills": ["Service Worker 与 Cookie Store", "后台 context 无 document", "快照差异"],
+  "hookNote": "页面里没有任何 document.cookie 赋值；sw_cookie 由 SW 后台写入，hook 没有任何事件，但 document.cookie 能看到它。",
+  "tip": "这类写入在只看 Console 的流程里完全隐形；能做的只有盯 Service Worker 注册与消息，或对页面加载前后的 cookie 快照做 diff。",
+  "verify": [
+    {
+      "description": "打开页面后 SW 在后台写入：cookie 出现，hook 零事件",
+      "waitForExpression": "window.__goatSteps && window.__goatSteps.worker",
+      "waitForTimeout": 8000,
+      "expect": {
+        "cookieContains": ["sw_cookie=from-worker"],
+        "noEvents": true,
+        "steps": {"worker": {"report": {"hasCookieStore": true, "hasDocument": false}}}
+      }
+    }
+  ]
+}

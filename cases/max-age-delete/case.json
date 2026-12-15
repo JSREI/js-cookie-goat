@@ -1,0 +1,39 @@
+{
+  "slug": "max-age-delete",
+  "title": "Max-Age=0 删除被记成 update",
+  "rung": 1,
+  "difficulty": 1,
+  "order": 2,
+  "hook": "false-positive",
+  "summary": "浏览器用 Max-Age=0 删除 cookie，效果与 expires=1970 相同，但 hook 只会看 expires，因此把删除记成 update。",
+  "goal": "解释 hook 为什么把一次删除打印成 update，以及这对自动识别「退出登录」有什么影响。",
+  "skills": ["Max-Age 属性", "hook 的 delete 判定逻辑", "误报分析"],
+  "hookNote": "Max-Age=0 被记成 update（值变空）；expires=1970 才被记成 delete。",
+  "tip": "很多前端封装（如 js-cookie 的 remove）用的是过期时间，但现代调用方也常用 Max-Age=0，二者在 hook 里表现不同。",
+  "verify": [
+    {
+      "description": "退出登录用 Max-Age=0：cookie 被删掉，但 hook 打印的是 update",
+      "actions": [{"type": "click", "selector": "#logoutBtn"}],
+      "expect": {
+        "cookieMissing": ["session_sid"],
+        "events": [
+          {"type": "add", "name": "session_sid"},
+          {"type": "update", "name": "session_sid"}
+        ],
+        "steps": {"max-age": {"found": false}},
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "对照：用 expires=1970 删除时 hook 打印 delete",
+      "actions": [{"type": "click", "selector": "[data-batch=\"expires\"]"}],
+      "expect": {
+        "cookieMissing": ["session_sid"],
+        "events": [
+          {"type": "add", "name": "session_sid"},
+          {"type": "delete", "name": "session_sid"}
+        ]
+      }
+    }
+  ]
+}

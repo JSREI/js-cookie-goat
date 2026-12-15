@@ -1,0 +1,14 @@
+<div class="case-card">
+    <h2>订单提交</h2>
+    <p class="case-tip">这是最像真实站点的一页：一份混淆过的业务脚本，提交订单前在 <code>document.cookie</code> 上挂一个"安全加固"的 setter（模拟站点自己的 cookie 代理），同时在某个回调里用提前缓存的原生 setter 做真正的写入。Console 里你只会看到一个 hook 事件，但 cookie 其实是两次都写了。</p>
+    <div class="case-field">
+        <label for="orderId">订单号</label>
+        <input type="text" id="orderId" value="SN-2026-0042" autocomplete="off">
+    </div>
+    <button type="button" class="case-btn" id="submitBtn">提交订单</button>
+    <div class="case-status" id="status">尚未提交</div>
+    <div class="case-compare">
+        <div><h3>hook 看到的事件</h3><div id="hookView">（见 Console，或运行 verify.mjs 得到基线）</div></div>
+        <div><h3>实际 cookie</h3><div id="cookieView">尚未提交</div></div>
+    </div>
+</div>

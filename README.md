@@ -1,0 +1,116 @@
+# 🐐 JS Cookie Goat
+
+[English](README.md) | [简体中文](README.zh-CN.md)
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Cases](https://img.shields.io/badge/cases-21-orange.svg)](#case-list)
+[![Verify](https://img.shields.io/badge/verify-all%20pass-brightgreen.svg)](#automated-verification)
+[![Website](https://img.shields.io/website?url=https%3A%2F%2Fjsrei.github.io%2Fjs-cookie-goat%2F&style=flat&logo=firefoxbrowser)](https://jsrei.github.io/js-cookie-goat/)
+
+**A training range built specifically for Cookie Hooks.**
+Every case demonstrates exactly one Cookie write / read / evasion path, so you can see what a hook really **catches, misses, breaks, and how a site can detect it**.
+
+Live demo: <https://jsrei.github.io/js-cookie-goat/>
+
+---
+
+## What this is
+
+Tools such as [`js-cookie-monitor-debugger-hook`](https://github.com/JSREI/js-cookie-monitor-debugger-hook) assume two things:
+
+1. the script runs first in the page head;
+2. the site only uses `document.cookie = ...` to manage cookies.
+
+Real sites almost always violate one of them. This range turns each violation into a reproducible, automatically verified case:
+
+- **Blind spots** — the site writes a cookie, the hook prints nothing;
+- **False positives** — the browser rejects the cookie, the hook prints `add` anyway;
+- **Crashes** — the hook's wrapper throws and breaks the page;
+- **Evasion** — the site detects or uninstalls the hook, or lets it see only a fraction.
+
+Every "hook expectation" comes from **baselines measured in Chrome against the real hook**, not from guesswork. `tools/verify.mjs` pins those baselines: change the hook implementation and one command tells you which baseline broke.
+
+## Quick start
+
+```bash
+# 1. Local server (adds the server-side view via /api/echo)
+node server/server.js            # http://localhost:3001
+
+# 2. Install the hook (either way)
+#    - Tampermonkey + js-cookie-monitor-debugger-hook
+#    - or the vendored build: tools/hooks/js-cookie-monitor-debugger-hook.user.js
+
+# 3. Open it
+#    http://localhost:3001/
+```
+
+GitHub Pages can serve every static page. Cases that need `/api/*` degrade gracefully to a build-time mirror of the server view (the page labels the source); for the cross-site iframe case and anything relying on local Chrome behaviour, run the local server.
+
+## Automated verification
+
+```bash
+cd tools
+npm install
+node build.mjs          # build every case + refresh the index cards
+node verify.mjs         # full run; set CHROME_PATH to choose the browser
+node verify.mjs <slug>  # one case
+```
+
+The verifier does not trust the page. It asserts only browser facts — hook log events, `document.cookie`, page errors, and `/api/echo` output.
+
+## Case list
+
+21 cases, 61 verification steps. Every "hook behaviour" below is measured.
+
+| Rung | Case | Hook behaviour (measured) |
+| --- | --- | --- |
+| **L1 Basics** | `basic-write` | ✅ add → update → delete |
+| | `max-age-delete` | ⚠️ `Max-Age=0` deletion logged as **update** |
+| **L2 Attribution** | `site-name-mapping` | ✅ storage writes produce no events |
+| | `read-vs-write` | ✅ reads produce no add/update/delete |
+| | `write-ordering` | ✅ one event per assignment; final value is the last write |
+| **L3 Read semantics** | `name-parsing` | ⚠️ invalid percent-encoding → **URIError**, write lost |
+| | `attribute-filters` | ⚠️ `__Host-`/`__Secure-`/sibling `Domain` rejected by browser, hook still logs `add` |
+| | `httponly-server-only` | ✅ server `Set-Cookie` produces no events; HttpOnly invisible to JS |
+| | `cookiestore-api` | ⚠️ `cookieStore.set` logs nothing; its `change` event can corroborate |
+| | `delete-false-positive` | ⚠️ wrong `Path` or a non-existent name still logs an event while the cookie is unchanged |
+| **L4 Blind spots** | `write-paths` | ✅ only plain assignment is visible; the other 5 paths are blind |
+| | `proxy-read-crash` | ✅ all 4 read paths are safe |
+| | `non-string-crash` | ⚠️ number/object values → **TypeError**; `a%2` → **URIError** |
+| | `swallow-setter` | ⚠️ the site's own accessor swallows the real write |
+| | `iframe-child-writes` | ✅ child-frame writes are visible, but in that frame's console |
+| | `cross-origin-iframe` | ⚠️ cross-site iframe logs `add`, browser drops the third-party cookie |
+| | `service-worker-write` | ⚠️ SW writes via Cookie Store; page never assigns, hook logs nothing |
+| **L5 Evasion** | `hook-detection` | ✅ three signals let a site detect the hook |
+| | `hook-removal` | ✅ delete / Reflect / cached setter → write succeeds, zero events |
+| | `debugger-trap` | ✅ hook present ⇒ session token not written (zero events) |
+| **Capstone** | `full-chain` | 2/3 visible, 1/3 blind, logout logged as update, server echo proves the cookies go out |
+
+> Design rationale and per-baseline details: [`docs/DESIGN.md`](docs/DESIGN.md). Case authoring guide: [`docs/CASE-SPEC.md`](docs/CASE-SPEC.md).
+
+## Layout
+
+```
+js-cookie-goat/
+├── index.html                  # landing page (cards generated by the build)
+├── server/server.js            # static hosting + /api/echo server-side view
+├── assets/                     # shared CSS, shell template, scenario switcher, mirror data
+├── cases/<slug>/               # case.json + src/ + built artifact per case
+├── tools/                      # build, obfuscator, verifier, vendored hook
+└── docs/                       # design notes and authoring spec
+```
+
+## Conventions shared by every case
+
+- each case writes only its own cookie prefix, so cases never pollute each other;
+- pages state **goal / hook expectation / tip** up front;
+- cases that study hook impact include a no-hook control step;
+- logic is obfuscated and renamed at build time, padded with dead code that looks like cookie logic.
+
+## Scope
+
+For security research and JavaScript reverse-engineering practice. Every case is self-contained in the browser, targets no real site, and contains no instructions for bypassing a real service's protections.
+
+## License
+
+MIT · JSREI (JavaScript Reverse Engineering Infrastructure)

@@ -1,0 +1,34 @@
+{
+  "slug": "debugger-trap",
+  "title": "反调试风控静默跳过写入",
+  "rung": 5,
+  "difficulty": 2,
+  "order": 4,
+  "hook": "blind",
+  "summary": "站点启动时检测 document 上是否出现自有 cookie 访问器，判定被调试就静默不写会话 token——hook 看不到任何事件，因为压根没有写入。",
+  "goal": "区分「hook 漏看」与「站点根本没写」，并说明凭 hook 日志如何做出这个判断。",
+  "skills": ["特征检测", "时间差", "静默阻断"],
+  "hookNote": "装 hook 时会话 token 不写入、无事件；不装时为正常 add。",
+  "tip": "最危险的对比：同样的页面、同样的点击，装不装 hook 结果不同。真实世界里这类风控会让你的采集持续「登录失败」却找不到原因。",
+  "verify": [
+    {
+      "description": "装 hook：风控判定 hooked=true，会话 token 未写入，无事件",
+      "actions": [{"type": "click", "selector": "#loginBtn"}],
+      "expect": {
+        "cookieMissing": ["dt_session"],
+        "noEvents": true,
+        "steps": {"probe": {"hooked": true, "blocked": true}}
+      }
+    },
+    {
+      "description": "不装 hook：同样的点击正常写入 dt_session",
+      "injectHook": false,
+      "actions": [{"type": "click", "selector": "#loginBtn"}],
+      "expect": {
+        "cookieContains": ["dt_session="],
+        "noEvents": true,
+        "steps": {"probe": {"hooked": false, "blocked": false}}
+      }
+    }
+  ]
+}

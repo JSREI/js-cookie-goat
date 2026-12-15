@@ -1,0 +1,11 @@
+<div class="case-card">
+    <h2>后台同步组件</h2>
+    <p class="case-tip">站点注册了一个 Service Worker 做"后台会话同步"。Service Worker 里没有 <code>document</code>，它用 Cookie Store API 在后台写会话 cookie。页面本身没有任何 <code>document.cookie</code> 赋值，但刷新后你会看到这枚 cookie 已经在浏览器里了。</p>
+    <button type="button" class="case-btn" id="runBtn">启动后台同步</button>
+    <button type="button" class="case-btn secondary" id="pingBtn">查询后台当前 Cookie</button>
+    <div class="case-status" id="status">尚未启动</div>
+    <div class="case-compare">
+        <div><h3>后台回报</h3><div id="workerView">—</div></div>
+        <div><h3>页面实际 cookie</h3><div id="cookieView">—</div></div>
+    </div>
+</div>

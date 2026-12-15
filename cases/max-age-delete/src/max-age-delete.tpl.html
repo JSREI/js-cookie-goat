@@ -1,0 +1,14 @@
+<div class="case-card">
+    <h2>注销会话</h2>
+    <p class="case-tip">点击「退出登录」：业务代码设置 <code>session_sid=; Max-Age=0</code> 来删除 cookie。看 Console：hook 把它记成了什么事件？再看 Application → Cookies：cookie 实际上已经消失了吗？</p>
+    <button type="button" class="case-btn" id="logoutBtn">退出登录</button>
+    <div class="case-status" id="status">尚未操作</div>
+</div>
+<div class="case-card">
+    <h2>对照：两种删除写法</h2>
+    <div class="case-batches" style="display:flex;gap:10px;flex-wrap:wrap;">
+        <button type="button" class="case-btn secondary" data-batch="max-age">用 Max-Age=0 删除</button>
+        <button type="button" class="case-btn secondary" data-batch="expires">用 expires=1970 删除</button>
+    </div>
+    <div class="case-status" id="batchStatus">尚未触发</div>
+</div>

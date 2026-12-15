@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JS Cookie Goat - Cookie Hook 靶场</title>
+    <link rel="stylesheet" href="assets/css/case.css">
+    <style>
+        .home-header {
+            background: linear-gradient(135deg, #7a3fd6 0%, #4a2390 100%);
+            color: #fff;
+            padding: 26px 24px;
+            box-shadow: 0 2px 12px rgba(40, 20, 80, 0.22);
+        }
+        .home-header .wrap { max-width: 960px; margin: 0 auto; }
+        .home-header h1 { margin: 0 0 8px; font-size: 24px; font-weight: 700; letter-spacing: 0.5px; }
+        .home-header p { margin: 0; font-size: 14px; line-height: 1.8; color: #ece4ff; }
+        .home-header .meta { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; font-size: 12px; }
+        .home-header .meta span { background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.32); padding: 3px 10px; border-radius: 20px; }
+        .home-main { max-width: 960px; width: 100%; margin: 22px auto; padding: 0 16px; flex: 1; }
+        .home-main .intro-card {
+            background: #fff; border: 1px solid var(--case-border); border-radius: 6px;
+            padding: 18px 20px; font-size: 13px; line-height: 1.8; color: var(--case-muted);
+        }
+        .home-main .intro-card a { color: var(--case-primary); }
+        .rung-title { font-size: 16px; margin: 26px 0 12px; padding-bottom: 8px; border-bottom: 1px solid var(--case-border); }
+        .case-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+        .case-tile {
+            background: #fff; border: 1px solid var(--case-border); border-radius: 6px;
+            padding: 16px 18px; box-shadow: 0 2px 10px rgba(30,50,90,0.05);
+            display: flex; flex-direction: column; gap: 8px;
+            transition: transform 0.15s, box-shadow 0.15s;
+        }
+        .case-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(30,50,90,0.12); }
+        .case-tile-head { display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--case-muted); }
+        .case-tile-rung { font-weight: 600; }
+        .case-difficulty { color: #c28a00; }
+        .case-tile h3 { margin: 0; font-size: 15px; }
+        .case-tile h3 a { color: var(--case-text); text-decoration: none; }
+        .case-tile h3 a:hover { color: var(--case-primary); }
+        .case-tile-hook { margin: 0; font-size: 12px; color: #9a3412; }
+        .case-tile-summary { margin: 0; font-size: 13px; color: var(--case-muted); line-height: 1.6; }
+    </style>
+</head>
+<body>
+    <header class="home-header">
+        <div class="wrap">
+            <h1>🐐 JS Cookie Goat</h1>
+            <p>一个专门为 Cookie Hook 设计的靶场：每个用例都只演示一种 Cookie 写入 / 读取 / 对抗方式，用来检验你的 hook 到底看得到什么、漏掉了什么、以及会不会把站点搞崩。</p>
+            <div class="meta">
+                <span>对应工具：js-cookie-monitor-debugger-hook</span>
+                <span>设计依据：在 Chrome 中对真实 hook 的实测结果</span>
+                <span>每个用例自带自动验收</span>
+            </div>
+        </div>
+    </header>
+    <main class="home-main">
+        <div class="intro-card">
+            <strong>怎么用：</strong>装好 Tampermonkey 与 <code>js-cookie-monitor-debugger-hook</code>，逐个打开用例，比较 DevTools 里 <em>hook 日志</em>、<em>Application → Cookies</em> 与页面显示的状态。
+            <br>
+            想先从设计思路与全部用例的基线事实看起？读 <a href="docs/DESIGN.md">设计与用例说明</a>。本地启动：<code>node server/server.js</code>（端口 3001），验收：<code>cd tools &amp;&amp; npm run verify</code>。
+        </div>
+<!-- CASE_GRID_START -->
+            <h2 class="rung-title">C · 综合挑战</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">C · 综合挑战</span>
+                        <span class="case-difficulty" title="难度 ★★★">★★★</span>
+                    </div>
+                    <h3><a href="cases/full-chain/full-chain.html">综合挑战：登录 → 取数 → 退出</a></h3>
+                    <p class="case-tile-hook">Hook 部分可见</p>
+                    <p class="case-tile-summary">一次完整业务闭环里混入普通写入、原生 setter 盲区、Max-Age=0 误分类、服务端回显：把前几站的能力串起来。</p>
+                </article>
+            </div>
+            <h2 class="rung-title">L1 · 基础监控</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L1 · 基础监控</span>
+                        <span class="case-difficulty" title="难度 ★">★</span>
+                    </div>
+                    <h3><a href="cases/basic-write/basic-write.html">基础写入三事件</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">add / update / delete 三种最基础的 cookie 写入，验证 hook 的事件分类与日志格式。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L1 · 基础监控</span>
+                        <span class="case-difficulty" title="难度 ★">★</span>
+                    </div>
+                    <h3><a href="cases/max-age-delete/max-age-delete.html">Max-Age=0 删除被记成 update</a></h3>
+                    <p class="case-tile-hook">Hook 误报</p>
+                    <p class="case-tile-summary">浏览器用 Max-Age=0 删除 cookie，效果与 expires=1970 相同，但 hook 只会看 expires，因此把删除记成 update。</p>
+                </article>
+            </div>
+            <h2 class="rung-title">L2 · 归属与定位</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L2 · 归属与定位</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/site-name-mapping/site-name-mapping.html">站点名与 Cookie 名的映射</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">一次点击按三个阶段写入四枚 cookie，练习从事件顺序里还原站点前缀与业务角色的映射。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L2 · 归属与定位</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/read-vs-write/read-vs-write.html">读取也会触发打印吗</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">页面反复读取 document.cookie（含解析循环），但只有最后一次写入会被 hook 打印出来。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L2 · 归属与定位</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/write-ordering/write-ordering.html">同名 Cookie 的覆盖顺序</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">同一 cookie 名连续写入三次，hook 打印三条事件，但浏览器里只有一个可见值；顺序和 Path 决定谁赢。</p>
+                </article>
+            </div>
+            <h2 class="rung-title">L3 · 读取语义</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L3 · 读取语义</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/name-parsing/name-parsing.html">Cookie 名与值的解析边界</a></h3>
+                    <p class="case-tile-hook">Hook 会崩溃</p>
+                    <p class="case-tile-summary">编码过的名字和值浏览器原样存，hook 却会解码；一个非法百分号还能让 hook 抛 URIError、连带这次写入失败。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L3 · 读取语义</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/attribute-filters/attribute-filters.html">Path / Domain / Secure / SameSite 过滤</a></h3>
+                    <p class="case-tile-hook">Hook 误报</p>
+                    <p class="case-tile-summary">浏览器会按 Path、Domain、__Host- / __Secure- 前缀拒收 cookie，但 hook 照样打印 add —— 典型误报。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L3 · 读取语义</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/httponly-server-only/httponly-server-only.html">HttpOnly 只有服务端看得见</a></h3>
+                    <p class="case-tile-hook">Hook 盲区</p>
+                    <p class="case-tile-summary">服务端下发 HttpOnly 与普通 cookie：JS 的 document.cookie、Cookie Store API 都读不到前者，hook 也没有任何事件。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L3 · 读取语义</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/cookiestore-api/cookiestore-api.html">Cookie Store API：新型读写入口</a></h3>
+                    <p class="case-tile-hook">Hook 部分可见</p>
+                    <p class="case-tile-summary">cookieStore.set / delete 完全绕过 document.cookie，hook 看不到；cookieStore 的 change 事件却是能看到写入的另一种观测渠道。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L3 · 读取语义</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/delete-false-positive/delete-false-positive.html">删除动作的误报</a></h3>
+                    <p class="case-tile-hook">Hook 误报</p>
+                    <p class="case-tile-summary">Path 不匹配的删除、删除不存在的名字、站点代理访问器时的重复记账：日志里的「删除」与「写入」并不总是真的发生了。</p>
+                </article>
+            </div>
+            <h2 class="rung-title">L4 · Hook 盲区</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/write-paths/write-paths.html">六种 Cookie 写入路径</a></h3>
+                    <p class="case-tile-hook">Hook 部分可见</p>
+                    <p class="case-tile-summary">普通赋值、缓存原生 setter、delete 掉 hook、Reflect.defineProperty、__defineSetter__、父窗口改 iframe、Cookie Store API —— 同一个页面里逐个演示。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/non-string-crash/non-string-crash.html">非字符串值让 Hook 崩溃</a></h3>
+                    <p class="case-tile-hook">Hook 会崩溃</p>
+                    <p class="case-tile-summary">原生 document.cookie 会把任何值转成字符串；官方 hook 却会先 split，于是数字、对象、非法编码都会抛出异常，写入失败。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★">★</span>
+                    </div>
+                    <h3><a href="cases/proxy-read-crash/proxy-read-crash.html">读取路径的崩溃面</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">四种常见「只是读一下 cookie」的写法，对比有 / 无 hook 时的结果，找出其中会让页面抛错的读取方式。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/iframe-child-writes/iframe-child-writes.html">写入发生在子 frame 里</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">写 cookie 的代码跑在 srcdoc 子 frame 里，父页面 Console 与子 frame Console 是两份；验收聚合所有 frame 的日志才能看到事件。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★★★">★★★</span>
+                    </div>
+                    <h3><a href="cases/cross-origin-iframe/cross-origin-iframe.html">第三方 iframe 写入被浏览器丢弃</a></h3>
+                    <p class="case-tile-hook">Hook 误报</p>
+                    <p class="case-tile-summary">跨站 iframe 里执行 document.cookie：hook 照旧打印 add，但浏览器会把第三方 cookie 丢弃，子 frame 读回为空、顶层站点也没有。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L4 · Hook 盲区</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/service-worker-write/service-worker-write.html">Service Worker 在后台写 Cookie</a></h3>
+                    <p class="case-tile-hook">Hook 盲区</p>
+                    <p class="case-tile-summary">Service Worker 里没有 document，只能用 Cookie Store API 写 cookie；页面从未赋值，hook 全程零事件，但 cookie 确实存在。</p>
+                </article>
+            </div>
+            <h2 class="rung-title">L5 · 反检测与对抗</h2>
+            <div class="case-grid">
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L5 · 反检测与对抗</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/hook-detection/hook-detection.html">站点检测 hook 是否存在</a></h3>
+                    <p class="case-tile-hook">Hook 可观测</p>
+                    <p class="case-tile-summary">页面用原生就能回答的问题去判断 document.cookie 是否被换过访问器；装上官方 hook 时，自检会命中。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L5 · 反检测与对抗</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/hook-removal/hook-removal.html">卸载 hook 后写入</a></h3>
+                    <p class="case-tile-hook">Hook 盲区</p>
+                    <p class="case-tile-summary">delete 掉 document 上的 cookie 访问器，或提前缓存原生 defineProperty / setter，都是摘掉 hook 的办法。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L5 · 反检测与对抗</span>
+                        <span class="case-difficulty" title="难度 ★★★">★★★</span>
+                    </div>
+                    <h3><a href="cases/swallow-setter/swallow-setter.html">站点自有访问器吞掉事件</a></h3>
+                    <p class="case-tile-hook">Hook 部分可见</p>
+                    <p class="case-tile-summary">站点先用 Object.defineProperty 接管 document.cookie，再用缓存的原生 setter 在幕后写入；hook 只看到站点访问器那一次。</p>
+                </article>
+                <article class="case-tile">
+                    <div class="case-tile-head">
+                        <span class="case-tile-rung">L5 · 反检测与对抗</span>
+                        <span class="case-difficulty" title="难度 ★★">★★</span>
+                    </div>
+                    <h3><a href="cases/debugger-trap/debugger-trap.html">反调试风控静默跳过写入</a></h3>
+                    <p class="case-tile-hook">Hook 盲区</p>
+                    <p class="case-tile-summary">站点启动时检测 document 上是否出现自有 cookie 访问器，判定被调试就静默不写会话 token——hook 看不到任何事件，因为压根没有写入。</p>
+                </article>
+            </div>
+<!-- CASE_GRID_END -->
+    </main>
+    <footer class="case-footer">
+        JSREI · MIT License · <a href="docs/DESIGN.md">设计与用例说明</a>
+    </footer>
+</body>
+</html>

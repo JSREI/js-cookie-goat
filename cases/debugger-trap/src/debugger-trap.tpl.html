@@ -1,0 +1,10 @@
+<div class="case-card">
+    <h2>登录风控</h2>
+    <p class="case-tip">站点在页面启动时就检测"开发环境"，只有检测通过时才把登录 token 写进 cookie；一旦检测到 DevTools / hook，就静默跳过写入。<em>注意：本页没有 debugger 语句</em>，它用的是时间差检测。</p>
+    <button type="button" class="case-btn" id="loginBtn">登录</button>
+    <div class="case-status" id="status">尚未登录</div>
+    <div class="case-compare">
+        <div><h3>风控检测结论</h3><div id="probeView">—</div></div>
+        <div><h3>实际 cookie</h3><div id="cookieView">—</div></div>
+    </div>
+</div>

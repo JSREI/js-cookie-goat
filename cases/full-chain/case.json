@@ -1,0 +1,54 @@
+{
+  "slug": "full-chain",
+  "title": "综合挑战：登录 → 取数 → 退出",
+  "rung": 0,
+  "difficulty": 3,
+  "order": 1,
+  "hook": "mixed",
+  "summary": "一次完整业务闭环里混入普通写入、原生 setter 盲区、Max-Age=0 误分类、服务端回显：把前几站的能力串起来。",
+  "goal": "仅凭 hook 日志判断哪些 cookie 真的被写了；对看不到的部分给出补证手段。",
+  "skills": ["事件序列", "盲区补证", "服务端回显"],
+  "hookNote": "fc_uid / fc_sig 可见；fc_session 是盲区；退出时三枚都是 update 而非 delete。",
+  "tip": "真实项目里你会先用 hook 看到 2/3，然后必须靠断点、XHR 回显或服务端日志把剩下的 1/3 补上。",
+  "verify": [
+    {
+      "description": "登录：hook 看到 uid/sig 两次 add，session 写入成功但无事件",
+      "actions": [{"type": "click", "selector": "#loginBtn"}],
+      "expect": {
+        "cookieContains": ["fc_uid=", "fc_sig=", "fc_session="],
+        "events": [
+          {"type": "add", "name": "fc_uid"},
+          {"type": "add", "name": "fc_sig"}
+        ],
+        "eventCount": 2
+      }
+    },
+    {
+      "description": "登录后退出：三枚 cookie 被删除，hook 记为 update",
+      "actions": [
+        {"type": "click", "selector": "#loginBtn"},
+        {"type": "click", "selector": "#logoutBtn"}
+      ],
+      "expect": {
+        "cookieMissing": ["fc_uid", "fc_sig", "fc_session"],
+        "events": [
+          {"type": "add", "name": "fc_uid"},
+          {"type": "update", "name": "fc_uid"},
+          {"type": "update", "name": "fc_sig"},
+          {"type": "update", "name": "fc_session"}
+        ]
+      }
+    },
+    {
+      "description": "登录后拉取数据：服务端回显里带上了三枚 cookie",
+      "actions": [
+        {"type": "click", "selector": "#loginBtn"},
+        {"type": "click", "selector": "#fetchBtn"},
+        {"type": "wait", "ms": 300}
+      ],
+      "expect": {
+        "echoCookieContains": ["fc_uid=", "fc_sig=", "fc_session="]
+      }
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "slug": "iframe-child-writes",
+  "title": "写入发生在子 frame 里",
+  "rung": 4,
+  "difficulty": 2,
+  "order": 5,
+  "hook": "visible",
+  "summary": "写 cookie 的代码跑在 srcdoc 子 frame 里，父页面 Console 与子 frame Console 是两份；验收聚合所有 frame 的日志才能看到事件。",
+  "goal": "理解 hook 是按 realm 注入的，学会同时检查子 frame 的 Console。",
+  "skills": ["iframe 同源规则", "realm 与 hook 实例", "父页面 postMessage"],
+  "hookNote": "子 frame 内的写入同样会被 hook 打印，但日志出现在子 frame 的上下文中；父页面只看 document.cookie 能证明写入成功。",
+  "tip": "DevTools 的 Console 下拉框可以切到子 frame 看日志；在爬虫/自动化里，则要遍历所有 frame 才能拿到完整事件流。",
+  "verify": [
+    {
+      "description": "运行组件后：父页面能看到 cookie，hook 事件来自子 frame",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "waitForExpression": "window.__goatSteps && window.__goatSteps.frame && window.__goatSteps.frame.childCookie",
+      "expect": {
+        "cookieContains": ["ifc_token=child-"],
+        "events": [{"type": "add", "name": "ifc_token"}],
+        "eventCount": 1,
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

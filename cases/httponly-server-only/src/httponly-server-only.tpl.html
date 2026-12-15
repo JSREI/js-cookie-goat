@@ -1,0 +1,16 @@
+<div class="case-card">
+    <h2>HttpOnly 的两副面孔</h2>
+    <p class="case-tip">服务端通过 <code>Set-Cookie</code> 同时下发两枚 cookie：<code>srv_session</code>（带 <code>HttpOnly</code>）与 <code>srv_visible</code>。页面脚本既没写也没读过它们，hook 自然也无事件。请对照 <code>document.cookie</code>、Cookie Store API 与服务端回显三处。</p>
+    <button type="button" class="case-btn" id="echoBtn">请求 /api/echo，查看服务端收到的 Cookie</button>
+    <button type="button" class="case-btn secondary" id="storeBtn">用 Cookie Store API 列出全部</button>
+    <div class="case-status" id="status">尚未执行</div>
+</div>
+<div class="case-card">
+    <h2>三处视角</h2>
+    <div class="case-compare">
+        <div><h3>document.cookie（脚本可见）</h3><div id="cookieView">加载后自动读取</div></div>
+        <div><h3>Cookie Store API（脚本可见）</h3><div id="storeView">尚未查询</div></div>
+    </div>
+    <div class="case-preview" id="echoView">服务端回显：尚未请求</div>
+    <p class="case-tip">本地运行 <code>node server/server.js</code> 时，本页会先访问服务端接口拿到真实的 HttpOnly 下发；GitHub Pages 只有静态文件，页面会自动降级为构建时生成的镜像说明（并明确标注来源）。</p>
+</div>

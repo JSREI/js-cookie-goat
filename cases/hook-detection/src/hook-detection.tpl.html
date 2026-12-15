@@ -1,0 +1,13 @@
+<div class="case-card">
+    <h2>环境自检</h2>
+    <p class="case-tip">这段代码不是业务逻辑，而是模拟站点在启动时做的「环境自检」：它检查 <code>document.cookie</code> 是不是原生访问器，并据此决定是否继续。任何在 <code>document</code> 上装过访问器的 hook 都会在这里留下痕迹。</p>
+    <button type="button" class="case-btn" id="probeBtn">运行环境自检</button>
+    <div class="case-status" id="status">尚未运行</div>
+</div>
+<div class="case-card">
+    <h2>自检结果</h2>
+    <div class="case-compare">
+        <div><h3>检测向量（页面观察）</h3><div id="probeView">—</div></div>
+        <div><h3>判定</h3><div id="verdictView">—</div></div>
+    </div>
+</div>

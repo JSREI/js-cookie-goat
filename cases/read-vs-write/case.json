@@ -1,0 +1,44 @@
+{
+  "slug": "read-vs-write",
+  "title": "读取也会触发打印吗",
+  "rung": 2,
+  "difficulty": 2,
+  "order": 2,
+  "hook": "visible",
+  "summary": "页面反复读取 document.cookie（含解析循环），但只有最后一次写入会被 hook 打印出来。",
+  "goal": "证明读取 document.cookie 不产生 hook 事件，事件只来自写入。",
+  "skills": ["读取无事件", "hook 默认关闭 read 日志", "解析循环"],
+  "hookNote": "hook 的读取日志默认是关闭的：无论读多少次 document.cookie，Console 里都不会出现 read 事件；只有赋值才会打印 add / update / delete。",
+  "tip": "很多逆向新手以为「读了 cookie」也会被记录。实际上这个 hook 的 onReadCookie 日志代码被注释掉了，读操作完全静默——只能靠页面的计数器证明读取确实发生过。",
+  "verify": [
+    {
+      "description": "多次读取后写入一次：hook 只打印一条 add，页面计数器证明读取发生过",
+      "steps": "",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieEquals": "rw_session=tok-42",
+        "events": [{"type": "add", "name": "rw_session"}],
+        "eventCount": 1,
+        "evaluate": {"expression": "window.__goatSteps.reads.length", "equals": 4},
+        "steps": {
+          "run": {"reads": 4, "writes": 1, "cookie": "rw_session=tok-42"}
+        },
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "只读场景：读取四次但从不写入，hook 一条事件都没有，cookie 仍为空",
+      "steps": "02",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieEquals": "",
+        "noEvents": true,
+        "evaluate": {"expression": "window.__goatSteps.reads.length", "equals": 4},
+        "steps": {
+          "run": {"reads": 4, "writes": 0, "cookie": ""}
+        },
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

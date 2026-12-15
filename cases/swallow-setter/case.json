@@ -1,0 +1,25 @@
+{
+  "slug": "swallow-setter",
+  "title": "站点自有访问器吞掉事件",
+  "rung": 5,
+  "difficulty": 3,
+  "order": 3,
+  "hook": "mixed",
+  "summary": "站点先用 Object.defineProperty 接管 document.cookie，再用缓存的原生 setter 在幕后写入；hook 只看到站点访问器那一次。",
+  "goal": "解释 hook 的「以站点为准」reconcile 为什么会导致事件丢失，并给出在 hook 侧可以怎样补。",
+  "skills": ["站点自有访问器", "hook reconcile", "原生 setter 缓存"],
+  "hookNote": "hook 只打印 ord_guard 的写入；ord_token 的真实写入是盲区。",
+  "tip": "这是最像真实冲突的一类：hook 为了不破坏站点逻辑，把自己让位给站点的 setter，结果站点的 setter 反而成了新的盲区。",
+  "verify": [
+    {
+      "description": "提交订单：hook 只看到 ord_guard 一次 add，ord_token 写入成功但无事件",
+      "actions": [{"type": "click", "selector": "#submitBtn"}],
+      "expect": {
+        "cookieContains": ["ord_guard=armed", "ord_token=SN-2026-0042"],
+        "events": [{"type": "add", "name": "ord_guard"}],
+        "eventCount": 1,
+        "steps": {"submit": {"trace": ["guard-set:ord_guard=armed; Path=/", "guard-write", "native-write:ord_token"]}}
+      }
+    }
+  ]
+}

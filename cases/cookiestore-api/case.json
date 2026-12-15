@@ -1,0 +1,46 @@
+{
+  "slug": "cookiestore-api",
+  "title": "Cookie Store API：新型读写入口",
+  "rung": 3,
+  "difficulty": 2,
+  "order": 5,
+  "hook": "mixed",
+  "summary": "cookieStore.set / delete 完全绕过 document.cookie，hook 看不到；cookieStore 的 change 事件却是能看到写入的另一种观测渠道。",
+  "goal": "说明 Cookie Store API 写入为什么是 hook 盲区，同时用它的 change 事件补上 document.cookie 写入的观测。",
+  "skills": ["CookieStore.set / get / delete", "change 事件与 changeCause", "document.cookie 与 Cookie Store 的隔离"],
+  "hookNote": "cookieStore.set / delete 不经过 document.cookie，hook 一个事件都没有；只有普通 document.cookie 赋值会打印 add。Cookie Store 的 change 事件对两种写入都能收到，但它不是 hook 的渠道。",
+  "tip": "hook 只代理 document.cookie 访问器，而 Cookie Store 是浏览器内部的另一条写入通路。读取时两者互相可见（getAll 能看到 document.cookie 写的项），但写入事件上 hook 只认 document.cookie。",
+  "verify": [
+    {
+      "description": "cookieStore.set 后 cookieStore.get 能读到，document.cookie 也能看到，但 hook 无事件",
+      "steps": "01",
+      "expect": {
+        "cookieContains": ["cs_store_a=alpha"],
+        "noEvents": true,
+        "steps": {"storeSet": {"got": {"name": "cs_store_a", "value": "alpha"}, "allNames": ["cs_store_a"]}},
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "change 事件收到 document.cookie 写入的 name / value；hook 恰好只看到这一次 add",
+      "steps": "02",
+      "expect": {
+        "cookieContains": ["cs_doc_evt=beta"],
+        "events": [{"type": "add", "name": "cs_doc_evt"}],
+        "eventCount": 1,
+        "steps": {"changeEvent": {"received": true, "name": "cs_doc_evt", "value": "beta", "causeSupported": false}},
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "cookieStore.delete 后 cookieStore.get 返回 null、getAll 不再包含它，hook 无事件",
+      "steps": "03",
+      "expect": {
+        "cookieMissing": ["cs_store_del"],
+        "noEvents": true,
+        "steps": {"storeDelete": {"before": {"name": "cs_store_del", "value": "tmp"}, "afterGet": "absent", "allNames": []}},
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

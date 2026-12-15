@@ -1,0 +1,74 @@
+{
+  "slug": "write-paths",
+  "title": "六种 Cookie 写入路径",
+  "rung": 4,
+  "difficulty": 2,
+  "order": 1,
+  "hook": "mixed",
+  "summary": "普通赋值、缓存原生 setter、delete 掉 hook、Reflect.defineProperty、__defineSetter__、父窗口改 iframe、Cookie Store API —— 同一个页面里逐个演示。",
+  "goal": "判定哪些写入路径 hook 看得到，并说明每条路径为什么能看到 / 看不到。",
+  "skills": ["Document.prototype 访问器", "Reflect.defineProperty", "__defineSetter__", "iframe realm", "Cookie Store API"],
+  "hookNote": "只有普通赋值与 reconcile 后的 delete 写法可观测；其余是盲区（具体以 verify 基线为准）。",
+  "tip": "盲区不是工具的 bug 而是 hook 机制的边界：只要不经过被替换的 document 自有属性，就不会打印事件。",
+  "verify": [
+    {
+      "description": "默认场景：普通赋值两枚 cookie，hook 看到两次 add",
+      "steps": "",
+      "expect": {
+        "cookieNames": ["wp_plain_a", "wp_plain_b"],
+        "events": [
+          {"type": "add", "name": "wp_plain_a"},
+          {"type": "add", "name": "wp_plain_b"}
+        ]
+      }
+    },
+    {
+      "description": "缓存原生 setter 写入：cookie 存在但 hook 完全看不到",
+      "steps": "02",
+      "expect": {
+        "cookieNames": ["wp_native_a", "wp_native_b"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "先 delete document.cookie 再写入：hook 被摘除，看不到",
+      "steps": "03",
+      "expect": {
+        "cookieNames": ["wp_delete_a", "wp_delete_b"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "Reflect.defineProperty 自定义访问器：cookie 写入成功但无事件",
+      "steps": "04",
+      "expect": {
+        "cookieContains": ["wp_reflect_a=1"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "document.__defineSetter__ 旧式访问器：写入成功但无事件",
+      "steps": "05",
+      "expect": {
+        "cookieContains": ["wp_legacy_a=1"],
+        "noEvents": true
+      }
+    },
+    {
+      "description": "父窗口给 iframe document 定义 cookie：写入不发生（被自定义 setter 截获），无事件",
+      "steps": "06",
+      "expect": {
+        "noEvents": true,
+        "evaluate": {"expression": "window.__childSetterArg", "equals": "wp_iframe_a=1; Path=/"}
+      }
+    },
+    {
+      "description": "Cookie Store API 写入：cookie 存在，hook 无事件",
+      "steps": "07",
+      "expect": {
+        "cookieContains": ["wp_cs_a=1"],
+        "noEvents": true
+      }
+    }
+  ]
+}

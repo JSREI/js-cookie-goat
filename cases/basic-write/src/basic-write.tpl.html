@@ -1,0 +1,17 @@
+<div class="case-card">
+    <h2>会话状态</h2>
+    <p class="case-tip">系统会在 <code>document.cookie</code> 上依次写入会话 cookie、更新它、再把它删掉。观察 hook 在 Console 里打印的 add / update / delete 事件，以及 Application 面板里 cookie 的真实变化。</p>
+    <button type="button" class="case-btn" id="runBtn">连续执行：写入 → 更新 → 删除</button>
+    <div class="case-status" id="status">尚未执行</div>
+</div>
+<div class="case-card">
+    <h2>手动分步</h2>
+    <div class="case-field">
+        <label for="cookieValue">会话 token</label>
+        <input type="text" id="cookieValue" value="tok-a1b2c3" autocomplete="off">
+    </div>
+    <button type="button" class="case-btn secondary" id="addBtn">写入</button>
+    <button type="button" class="case-btn secondary" id="updateBtn">更新</button>
+    <button type="button" class="case-btn secondary" id="deleteBtn">删除</button>
+    <div class="case-status" id="manualStatus">尚未操作</div>
+</div>

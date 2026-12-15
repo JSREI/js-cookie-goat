@@ -1,0 +1,50 @@
+{
+  "slug": "delete-false-positive",
+  "title": "删除动作的误报",
+  "rung": 3,
+  "difficulty": 2,
+  "order": 6,
+  "hook": "false-positive",
+  "summary": "Path 不匹配的删除、删除不存在的名字、站点代理访问器时的重复记账：日志里的「删除」与「写入」并不总是真的发生了。",
+  "goal": "用实际 document.cookie 与 hook 日志对照，找出哪些日志条目是假的。",
+  "skills": ["Path 作用域", "Max-Age=0 语义", "日志与事实对照"],
+  "hookNote": "Path 不匹配时 cookie 仍在，hook 仍打印一条事件；删除不存在的名字时 cookie 不变，hook 仍打印；站点代理访问器时一次写入可能出现多条事件。",
+  "tip": "不要以 hook 日志为唯一事实来源：每次看到 delete / add 都回到 Application → Cookies 核对。Path 是删除能否命中的关键，这一点 hook 完全不看。",
+  "verify": [
+    {
+      "description": "正常删除：cookie 消失",
+      "steps": "01",
+      "expect": {
+        "cookieMissing": ["dfp_session"],
+        "steps": {"run": {"result": {"deleted": true, "cookie": ""}}}
+      }
+    },
+    {
+      "description": "Path 不匹配的删除：cookie 仍然活着，但 hook 仍然打印了第二条事件",
+      "steps": "02",
+      "expect": {
+        "cookieContains": ["dfp_session=alive-2"],
+        "eventCount": 2,
+        "steps": {"run": {"result": {"stillAlive": true, "cookie": "dfp_session=alive-2"}}}
+      }
+    },
+    {
+      "description": "删除不存在的名字：cookie 不变，hook 仍会记录一条事件",
+      "steps": "03",
+      "expect": {
+        "cookieContains": ["dfp_session=alive-3"],
+        "events": [{"type": "add", "name": "dfp_session_old"}],
+        "steps": {"run": {"result": {"stillAlive": true}}}
+      }
+    },
+    {
+      "description": "站点代理 document.cookie：一次业务写入仍只记录 1 条事件，站点 setter 被调用 1 次（reconcile 路径正确）",
+      "steps": "04",
+      "expect": {
+        "cookieContains": ["dfp_session=alive-4"],
+        "eventCount": 1,
+        "steps": {"run": {"result": {"siteSetterCalls": 1}}}
+      }
+    }
+  ]
+}

@@ -1,0 +1,45 @@
+{
+  "slug": "httponly-server-only",
+  "title": "HttpOnly 只有服务端看得见",
+  "rung": 3,
+  "difficulty": 2,
+  "order": 4,
+  "hook": "blind",
+  "summary": "服务端下发 HttpOnly 与普通 cookie：JS 的 document.cookie、Cookie Store API 都读不到前者，hook 也没有任何事件。",
+  "goal": "证明 HttpOnly cookie 对页面脚本与 hook 完全不可见，却仍会随请求发往服务端。",
+  "skills": ["Set-Cookie 与 HttpOnly", "Cookie Store API 的可见范围", "服务端 Cookie 头"],
+  "hookNote": "服务端通过 Set-Cookie 下发的 cookie 不经过任何脚本的 document.cookie 赋值，hook 日志里一个事件都不会出现（noEvents）。srv_session 是 HttpOnly，document.cookie 与 Cookie Store API 都看不到它；srv_visible 则正常可见。",
+  "tip": "HttpOnly 的隔离是浏览器层面的：脚本既读不到也改不了。hook 只挂 document.cookie，因此对服务端 Set-Cookie 完全是盲区——想看到它，只能抓网络响应头或看服务端日志。",
+  "verify": [
+    {
+      "description": "服务端下发后：srv_visible 可见、srv_session 不可见；hook 无任何事件；Cookie Store 也看不到 srv_session；/api/echo 能看到 srv_session",
+      "preNavigate": "/api/set-cookie?token=goat-hx-77",
+      "expect": {
+        "cookieEquals": "srv_visible=yes",
+        "cookieMissing": ["srv_session"],
+        "noEvents": true,
+        "echoCookieContains": ["srv_session=goat-hx-77", "srv_visible=yes"],
+        "evaluate": {
+          "expression": "(async () => { if (!window.cookieStore) return null; const all = await window.cookieStore.getAll(); const names = all.map(c => c.name); return {names: names, hasSession: names.indexOf('srv_session') !== -1, hasVisible: names.indexOf('srv_visible') !== -1}; })()",
+          "equals": {"names": ["srv_visible"], "hasSession": false, "hasVisible": true}
+        },
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "页面上的按钮拿到 /api/echo 结果，展示服务端确实收到了 srv_session",
+      "preNavigate": "/api/set-cookie?token=goat-hx-88",
+      "actions": [{"type": "click", "selector": "#echoBtn"}],
+      "waitForExpression": "window.__goatSteps && window.__goatSteps.echo && window.__goatSteps.echo.cookie",
+      "expect": {
+        "cookieMissing": ["srv_session"],
+        "noEvents": true,
+        "evaluate": {
+          "expression": "window.__goatSteps.echo && window.__goatSteps.echo.cookie",
+          "equals": "srv_session=goat-hx-88; srv_visible=yes"
+        },
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

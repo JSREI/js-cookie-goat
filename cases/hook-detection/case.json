@@ -1,0 +1,30 @@
+{
+  "slug": "hook-detection",
+  "title": "站点检测 hook 是否存在",
+  "rung": 5,
+  "difficulty": 2,
+  "order": 1,
+  "hook": "visible",
+  "summary": "页面用原生就能回答的问题去判断 document.cookie 是否被换过访问器；装上官方 hook 时，自检会命中。",
+  "goal": "找出官方 hook 暴露的三个检测信号，并思考如何把它们抹平。",
+  "skills": ["自有属性检测", "Function.prototype.toString", "访问器原生性"],
+  "hookNote": "装上 hook 后自检结论为「已 hook」；不装时为原生。",
+  "tip": "真正难的是：hook 既要替换 document.cookie，又要让 document.cookie 看起来像从没被替换过。三个信号分别是自有属性、getter 源码、defineProperty 的 toString。",
+  "verify": [
+    {
+      "description": "装入官方 hook：自检命中 hooked=true，且列出三个信号",
+      "expect": {
+        "evaluate": {"expression": "window.__goatSteps.probe.hooked", "equals": true},
+        "noEvents": true
+      }
+    },
+    {
+      "description": "未装 hook 时同一页面判定为原生（hooked=false）",
+      "injectHook": false,
+      "expect": {
+        "evaluate": {"expression": "window.__goatSteps.probe.hooked", "equals": false},
+        "noEvents": true
+      }
+    }
+  ]
+}

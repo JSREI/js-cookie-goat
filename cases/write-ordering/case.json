@@ -1,0 +1,57 @@
+{
+  "slug": "write-ordering",
+  "title": "同名 Cookie 的覆盖顺序",
+  "rung": 2,
+  "difficulty": 2,
+  "order": 3,
+  "hook": "visible",
+  "summary": "同一 cookie 名连续写入三次，hook 打印三条事件，但浏览器里只有一个可见值；顺序和 Path 决定谁赢。",
+  "goal": "区分「hook 的写入事件流」与「浏览器最终的 cookie 快照」，并解释 Path 不同的写入为什么没有都留下。",
+  "skills": ["同名覆盖判定", "Path 属性", "Max-Age=0 删除语义"],
+  "hookNote": "每次赋值 hook 都打印一条事件：默认场景是 add → update → update；删除场景里 Max-Age=0 被记成 update，随后重新写入被记成 add。",
+  "tip": "hook 按 cookie 名查当前快照来判断 add / update，完全不看 Path；而浏览器只保留一个可见值。看到的「三条写入」不等于「三个 cookie 都活着」。",
+  "verify": [
+    {
+      "description": "同名三次写入：hook 按顺序打印 add/update/update，最终浏览器只剩最后一次 Path=/ 的值",
+      "steps": "",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieEquals": "wo_same=v3",
+        "events": [
+          {"type": "add", "name": "wo_same"},
+          {"type": "update", "name": "wo_same"}
+        ],
+        "eventCount": 3,
+        "evaluate": {
+          "expression": "(function(){var out=[];var logs=window.__cookieGoatReadCapture?window.__cookieGoatReadCapture():[];logs.forEach(function(e){var t=String(e.text||'');if(!/cookie, cookieName/i.test(t))return;t=t.replace(/color:\\s*[^;]+;\\s*background:\\s*[^;]+;\\s*font-size:\\s*\\d+px;\\s*(font-weight:\\s*bold;\\s*)?/g,'');var m=t.match(/(add|update|delete)\\s+cookie,\\s*cookieName\\s*=\\s*(.*?)\\s*,\\s*/);if(m)out.push(m[1]+':'+m[2]);});return out.join('>');})()",
+          "equals": "add:wo_same>update:wo_same>update:wo_same"
+        },
+        "steps": {
+          "sequence": {"writeOrder": ["wo_same=v1; Path=/", "wo_same=v2; Path=/sub", "wo_same=v3; Path=/; Domain=127.0.0.1"]}
+        },
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "Max-Age=0 删除后再写入：hook 记为 update → add（没有 delete），最终 cookie 是新值",
+      "steps": "02",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieEquals": "wo_del=v-new",
+        "events": [
+          {"type": "add", "name": "wo_del"},
+          {"type": "update", "name": "wo_del"}
+        ],
+        "eventCount": 3,
+        "evaluate": {
+          "expression": "(function(){var out=[];var logs=window.__cookieGoatReadCapture?window.__cookieGoatReadCapture():[];logs.forEach(function(e){var t=String(e.text||'');if(!/cookie, cookieName/i.test(t))return;t=t.replace(/color:\\s*[^;]+;\\s*background:\\s*[^;]+;\\s*font-size:\\s*\\d+px;\\s*(font-weight:\\s*bold;\\s*)?/g,'');var m=t.match(/(add|update|delete)\\s+cookie,\\s*cookieName\\s*=\\s*(.*?)\\s*,\\s*/);if(m)out.push(m[1]+':'+m[2]);});return out.join('>');})()",
+          "equals": "add:wo_del>update:wo_del>add:wo_del"
+        },
+        "steps": {
+          "sequence": {"writeOrder": ["wo_del=v-old; Path=/", "wo_del=; Max-Age=0; Path=/", "wo_del=v-new; Path=/"]}
+        },
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

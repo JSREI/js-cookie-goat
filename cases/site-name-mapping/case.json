@@ -1,0 +1,60 @@
+{
+  "slug": "site-name-mapping",
+  "title": "站点名与 Cookie 名的映射",
+  "rung": 2,
+  "difficulty": 2,
+  "order": 1,
+  "hook": "visible",
+  "summary": "一次点击按三个阶段写入四枚 cookie，练习从事件顺序里还原站点前缀与业务角色的映射。",
+  "goal": "从 hook 打印的事件顺序，判断哪些 cookie 属于同一个站点前缀、哪些是无关的统计 cookie。",
+  "skills": ["事件顺序", "站点前缀映射", "localStorage 不触发 cookie 事件"],
+  "hookNote": "三阶段共四次 document.cookie 赋值，hook 依次打印四条 add；同一动作里的 localStorage / sessionStorage 写入不会出现在 hook 日志里。",
+  "tip": "不要只看 cookie 名猜归属：按事件出现的先后顺序和写入阶段对照，才能把 tk / uid / sid 与 siteX 前缀绑定起来；存储写入不是 cookie，hook 天然看不到。",
+  "verify": [
+    {
+      "description": "默认场景：三个阶段的四次 cookie 写入，hook 按写入顺序看到四条 add",
+      "steps": "",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieNames": ["sn_gid_like", "sn_siteX_sid", "sn_siteX_tk", "sn_siteX_uid"],
+        "events": [
+          {"type": "add", "name": "sn_siteX_tk"},
+          {"type": "add", "name": "sn_siteX_uid"},
+          {"type": "add", "name": "sn_siteX_sid"},
+          {"type": "add", "name": "sn_gid_like"}
+        ],
+        "eventCount": 4,
+        "evaluate": {
+          "expression": "(function(){var out=[];var logs=window.__cookieGoatReadCapture?window.__cookieGoatReadCapture():[];logs.forEach(function(e){var t=String(e.text||'');if(!/cookie, cookieName/i.test(t))return;t=t.replace(/color:\\s*[^;]+;\\s*background:\\s*[^;]+;\\s*font-size:\\s*\\d+px;\\s*(font-weight:\\s*bold;\\s*)?/g,'');var m=t.match(/(add|update|delete)\\s+cookie,\\s*cookieName\\s*=\\s*(.*?)\\s*,\\s*/);if(m)out.push(m[1]+':'+m[2]);});return out.join('>');})()",
+          "equals": "add:sn_siteX_tk>add:sn_siteX_uid>add:sn_siteX_sid>add:sn_gid_like"
+        },
+        "steps": {
+          "sequence": {
+            "writeOrder": ["sn_siteX_tk", "sn_siteX_uid", "sn_siteX_sid", "sn_gid_like"]
+          }
+        },
+        "pageError": {"absent": true}
+      }
+    },
+    {
+      "description": "存储场景：同一动作额外写 localStorage / sessionStorage，事件数仍是四次 cookie 写入",
+      "steps": "02",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieNames": ["sn_gid_like", "sn_siteX_sid", "sn_siteX_tk", "sn_siteX_uid"],
+        "events": [
+          {"type": "add", "name": "sn_siteX_tk"},
+          {"type": "add", "name": "sn_siteX_uid"},
+          {"type": "add", "name": "sn_siteX_sid"},
+          {"type": "add", "name": "sn_gid_like"}
+        ],
+        "eventCount": 4,
+        "evaluate": {
+          "expression": "(function(){return localStorage.getItem('sn_uid_cache')+'|'+sessionStorage.getItem('sn_tab_state')+'|'+window.__cookieGoatReadCapture().filter(function(e){return /cookie, cookieName/i.test(String(e.text||''))}).length;})()",
+          "equals": "siteX-uid-cache|phase-2|4"
+        },
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}

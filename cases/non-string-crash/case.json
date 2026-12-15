@@ -1,0 +1,60 @@
+{
+  "slug": "non-string-crash",
+  "title": "非字符串值让 Hook 崩溃",
+  "rung": 4,
+  "difficulty": 2,
+  "order": 3,
+  "hook": "crash",
+  "summary": "原生 document.cookie 会把任何值转成字符串；官方 hook 却会先 split，于是数字、对象、非法编码都会抛出异常，写入失败。",
+  "goal": "对比同一份代码在 有 hook / 无 hook 时的结果，说明 hook 把站点搞崩的机制。",
+  "skills": ["document.cookie 的 ToString", "hook 的代入差异", "故障注入"],
+  "hookNote": "有 hook 时抛 TypeError / URIError 且 cookie 未写入；无 hook 时一切正常。",
+  "tip": "这类问题比盲区更危险：hook 不是没看到，而是把真实的写入路径打断了，业务逻辑可能因此中断。修复方向是先 ToString 再解析，并把异常吞掉不能外抛。",
+  "verify": [
+    {
+      "description": "字符串值：两种情况都正常写入",
+      "steps": "",
+      "expect": {
+        "cookieContains": ["nsc_value=plain-string"],
+        "events": [{"type": "add", "name": "nsc_value"}]
+      }
+    },
+    {
+      "description": "数字值 123：有 hook 时抛 TypeError，cookie 未写入",
+      "steps": "02",
+      "expect": {
+        "cookieMissing": ["nsc_value"],
+        "noEvents": true,
+        "steps": {"run": {"error": "TypeError: cookieString.split is not a function"}}
+      }
+    },
+    {
+      "description": "数字值 123 且不注入 hook：原生正常写入 123",
+      "steps": "02",
+      "injectHook": false,
+      "expect": {
+        "cookieContains": ["123"],
+        "noEvents": true,
+        "steps": {"run": {"error": null}}
+      }
+    },
+    {
+      "description": "非法百分号 a%2：有 hook 时抛 URIError，cookie 未写入",
+      "steps": "04",
+      "expect": {
+        "cookieMissing": ["nsc_value"],
+        "noEvents": true,
+        "steps": {"run": {"error": "URIError: URI malformed"}}
+      }
+    },
+    {
+      "description": "非法百分号 a%2 且不注入 hook：原生原样保存",
+      "steps": "04",
+      "injectHook": false,
+      "expect": {
+        "cookieContains": ["nsc_value=pct%2"],
+        "noEvents": true
+      }
+    }
+  ]
+}

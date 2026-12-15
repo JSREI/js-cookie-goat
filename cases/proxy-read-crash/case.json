@@ -1,0 +1,48 @@
+{
+  "slug": "proxy-read-crash",
+  "title": "读取路径的崩溃面",
+  "rung": 4,
+  "difficulty": 1,
+  "order": 4,
+  "hook": "visible",
+  "summary": "四种常见「只是读一下 cookie」的写法，对比有 / 无 hook 时的结果，找出其中会让页面抛错的读取方式。",
+  "goal": "找出哪种读取方式在 hook 下会导致页面异常，并给出安全的读取姿势。",
+  "skills": ["访问器读取", "JSON 序列化", "异常边界"],
+  "hookNote": "四种读取在官方 hook 下都不会抛异常；写入场景仍正常记录。基线以 verify 为准。",
+  "tip": "读取本身通常安全，危险的是「读 + 立即写回」与自定义类型的转换。在 hook 下调试时先读后写，容易把 hook 自己的 reconcile 打断。",
+  "verify": [
+    {
+      "description": "直接读取：正常返回",
+      "steps": "",
+      "expect": {
+        "noEvents": true,
+        "steps": {"run": {"result": {"kind": "direct", "ok": true, "length": 0}}}
+      }
+    },
+    {
+      "description": "JSON.stringify 读取：正常返回（cookie 是字符串，不会被当对象遍历）",
+      "steps": "02",
+      "expect": {
+        "noEvents": true,
+        "steps": {"run": {"error": null}}
+      }
+    },
+    {
+      "description": "展开读取：正常返回",
+      "steps": "03",
+      "expect": {
+        "noEvents": true,
+        "steps": {"run": {"error": null}}
+      }
+    },
+    {
+      "description": "先读后写：hook 记录一次 add，cookie 写入成功",
+      "steps": "04",
+      "expect": {
+        "cookieContains": ["prc_mark="],
+        "events": [{"type": "add", "name": "prc_mark"}],
+        "steps": {"run": {"error": null}}
+      }
+    }
+  ]
+}

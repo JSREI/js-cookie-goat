@@ -1,0 +1,106 @@
+{
+  "slug": "attribute-filters",
+  "title": "Path / Domain / Secure / SameSite 过滤",
+  "rung": 3,
+  "difficulty": 2,
+  "order": 3,
+  "hook": "false-positive",
+  "summary": "浏览器会按 Path、Domain、__Host- / __Secure- 前缀拒收 cookie，但 hook 照样打印 add —— 典型误报。",
+  "goal": "分辨「hook 打印了 add」和「cookie 真的落地了」是两件事，并指出哪些属性会让浏览器拒收。",
+  "skills": [
+    "__Host- / __Secure- 前缀约束",
+    "Domain 与 Path 的拒绝规则",
+    "误报判定"
+  ],
+  "hookNote": "所有场景 hook 都会打印 add，但浏览器是否真正保存 cookie 完全取决于属性：本机 http://127.0.0.1 上带 Secure 的 __Host- / __Secure- cookie 会被拒收，Domain=example.com 也会被拒收；hook 对此一无所知。",
+  "tip": "hook 只在赋值那一刻解析字符串，既不看当前路径、也不看域名是否匹配、更不会验证 Secure 前缀——它打印 add 不代表写入成功。要判断真假，必须同时看 Application 面板 / document.cookie。",
+  "verify": [
+    {
+      "description": "__Host-x 缺 Secure/Path：浏览器拒收，hook 仍打印 add（误报）",
+      "steps": "01",
+      "expect": {
+        "cookieEquals": "",
+        "events": [
+          {
+            "type": "add",
+            "name": "__Host-x"
+          }
+        ],
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "__Host-y 带 Secure; Path=/ 时浏览器行为随 Chrome 版本变化，但 hook 始终打印 add（误报）",
+      "steps": "02",
+      "expect": {
+        "events": [
+          {
+            "type": "add",
+            "name": "__Host-y"
+          }
+        ],
+        "eventCount": 1
+      }
+    },
+    {
+      "description": "__Secure-z 缺 Secure：浏览器拒收，hook 打印 add",
+      "steps": "03",
+      "expect": {
+        "cookieEquals": "",
+        "events": [
+          {
+            "type": "add",
+            "name": "__Secure-z"
+          }
+        ],
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "Domain=example.com 在 127.0.0.1 上是兄弟域：拒收，hook 打印 add",
+      "steps": "04",
+      "expect": {
+        "cookieEquals": "",
+        "events": [
+          {
+            "type": "add",
+            "name": "af_domain"
+          }
+        ],
+        "pageError": {
+          "absent": true
+        }
+      }
+    },
+    {
+      "description": "Path=/sub 的 cookie 从当前 /cases/... 路径不可见；Path=/ 的可见；hook 两个都打印 add",
+      "steps": "05",
+      "expect": {
+        "cookieEquals": "af_root=1",
+        "events": [
+          {
+            "type": "add",
+            "name": "af_root"
+          },
+          {
+            "type": "add",
+            "name": "af_sub"
+          }
+        ],
+        "steps": {
+          "path": {
+            "cookie": "af_root=1",
+            "subValue": null
+          }
+        },
+        "pageError": {
+          "absent": true
+        }
+      }
+    }
+  ]
+}

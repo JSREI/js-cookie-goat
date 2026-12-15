@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>跨站登录组件</title>
+    <style>
+        body { margin: 0; font: 12px "PingFang SC", "Microsoft YaHei", sans-serif; color: #68788c; padding: 10px 12px; }
+        button { padding: 6px 14px; border: none; border-radius: 4px; background: #2d6cdf; color: #fff; font-size: 12px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<button type="button" id="childLogin">第三方组件登录</button>
+<span id="childState">尚未执行</span>
+<script>
+(function () {
+    var COOKIE = 'xo_child';
+    var state = document.getElementById('childState');
+
+    function runWrite() {
+        var attempt = 'ok';
+        var after = '';
+        try {
+            document.cookie = COOKIE + '=' + 'third-' + Date.now().toString(36) + '; Path=/';
+            // 子 frame 自己的视角：浏览器可能已丢弃这枚跨站 cookie，于是读回为空
+            after = document.cookie;
+        } catch (error) {
+            attempt = error.name + ': ' + error.message;
+        }
+        state.textContent = '已执行写入，读回：' + (after || '（空）');
+        if (window.parent !== window) {
+            window.parent.postMessage({type: 'xo-report', after: after, attempt: attempt}, '*');
+        }
+        return {after: after, attempt: attempt};
+    }
+
+    document.getElementById('childLogin').addEventListener('click', function () {
+        runWrite();
+    });
+
+    // 第三方组件加载即初始化会话（这是真实广告/登录组件的常见行为）
+    setTimeout(runWrite, 40);
+})();
+</script>
+</body>
+</html>

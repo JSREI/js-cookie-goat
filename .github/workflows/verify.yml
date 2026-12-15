@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: tools/package-lock.json
+
+      - name: Install tooling
+        working-directory: tools
+        run: npm ci
+
+      - name: Install Chrome
+        id: chrome
+        working-directory: tools
+        run: |
+          npx @puppeteer/browsers install chrome@stable --path /opt/chrome
+          CHROME_BIN=$(find /opt/chrome -name chrome -type f | head -1)
+          echo "path=$CHROME_BIN" >> "$GITHUB_OUTPUT"
+          "$CHROME_BIN" --version
+
+      # 构建产物已提交；这一步保证源码与产物一致（测试环境会先构建再比对）
+      - name: Rebuild range
+        working-directory: tools
+        run: node build.mjs
+
+      - name: Fail if generated files are stale
+        run: git diff --exit-code
+
+      - name: Run challenge verification
+        working-directory: tools
+        run: node verify.mjs
+        env:
+          CHROME_PATH: ${{ steps.chrome.outputs.path }}

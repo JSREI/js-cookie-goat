@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>write-paths child frame</title>
+</head>
+<body>
+<p style="font-size:13px;color:#68788c;margin:0;">这是一个同源 iframe。父页面会在场景 06 里对这个 document 定义 cookie 访问器。</p>
+<script>
+  // 父页面可以通过 window.frameXXXX.document 拿到这个 document，
+  // 这里只做标记，方便确认 iframe 已加载。
+  document.documentElement.setAttribute('data-child-ready', 'false');
+  window.__childReady = true;
+  document.documentElement.setAttribute('data-child-ready', 'true');
+</script>
+</body>
+</html>

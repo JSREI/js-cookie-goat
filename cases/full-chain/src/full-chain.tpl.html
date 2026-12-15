@@ -1,0 +1,18 @@
+<div class="case-card">
+    <h2>登录 → 拉取数据 → 退出</h2>
+    <p class="case-tip">模拟一个完整的业务闭环：登录写入三枚 cookie（其中一枚用缓存的原生 setter），拉取数据时读 cookie 拼请求头，退出时用 <code>Max-Age=0</code> 删除。全程只写本用例的 <code>fc_</code> 前缀。</p>
+    <button type="button" class="case-btn" id="loginBtn">1. 登录</button>
+    <button type="button" class="case-btn" id="fetchBtn">2. 拉取数据</button>
+    <button type="button" class="case-btn" id="logoutBtn">3. 退出登录</button>
+    <div class="case-status" id="status">尚未开始</div>
+    <div class="case-compare">
+        <div><h3>hook 事件（Console）</h3><div id="hookView">—</div></div>
+        <div><h3>实际 cookie</h3><div id="cookieView">—</div></div>
+    </div>
+</div>
+<div class="case-card">
+    <h2>服务端回显</h2>
+    <p class="case-tip">拉取数据时把 cookie 拼进请求头发给 <code>/api/echo</code>（本地 server 才有这个接口），确认浏览器真的把 cookie 带出去了。</p>
+    <button type="button" class="case-btn secondary" id="echoBtn">查看服务端收到的 Cookie</button>
+    <div class="case-preview" id="echoView"></div>
+</div>

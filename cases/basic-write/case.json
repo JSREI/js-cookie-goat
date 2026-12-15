@@ -1,0 +1,44 @@
+{
+  "slug": "basic-write",
+  "title": "基础写入三事件",
+  "rung": 1,
+  "difficulty": 1,
+  "order": 1,
+  "hook": "visible",
+  "summary": "add / update / delete 三种最基础的 cookie 写入，验证 hook 的事件分类与日志格式。",
+  "goal": "认出 hook 打印的三类事件，并能区分「cookie 名」与「cookie 值」。",
+  "skills": ["document.cookie 赋值", "add/update/delete 判定", "expires=1970 删除"],
+  "hookNote": "三步都能被 hook 看到：add → update → delete。",
+  "tip": "hook 判定 删除 的依据是 expires 早于当前时间；用 Max-Age=0 删除则是下一站的坑。",
+  "verify": [
+    {
+      "description": "执行完整流程后 cookie 被删除，hook 依次看到 add/update/delete",
+      "actions": [{"type": "click", "selector": "#runBtn"}],
+      "expect": {
+        "cookieMissing": ["shy_session"],
+        "events": [
+          {"type": "add", "name": "shy_session"},
+          {"type": "update", "name": "shy_session"},
+          {"type": "delete", "name": "shy_session"}
+        ],
+        "steps": {
+          "add": {"value": "tok-first", "cookie": "shy_session=tok-first"},
+          "update": {"value": "tok-second", "cookie": "shy_session=tok-second"},
+          "delete": {"value": null, "cookie": ""}
+        }
+      }
+    },
+    {
+      "description": "手动写入后 hook 看到 add，cookie 值等于输入",
+      "actions": [
+        {"type": "type", "selector": "#cookieValue", "text": "manual-777"},
+        {"type": "click", "selector": "#addBtn"}
+      ],
+      "expect": {
+        "cookieEquals": "shy_session=manual-777",
+        "events": [{"type": "add", "name": "shy_session"}],
+        "pageError": {"absent": true}
+      }
+    }
+  ]
+}
